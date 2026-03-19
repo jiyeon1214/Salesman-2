@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Death of a Salesman — Practice Midterm Set 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5f0e8;
+    --aged: #e8dfc8;
+    --rust: #8b3a1a;
+    --gold: #b8860b;
+    --muted: #6b5c45;
+    --correct: #2d5a27;
+    --wrong: #7a1f1f;
+    --correct-bg: #e8f5e5;
+    --wrong-bg: #fce8e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--aged);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(139,58,26,0.06) 27px, rgba(139,58,26,0.06) 28px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+  .page-wrap { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { text-align: center; border-bottom: 3px double var(--rust); padding-bottom: 28px; margin-bottom: 40px; }
+  header .eyebrow { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(28px, 5vw, 46px); font-weight: 700; line-height: 1.15; color: var(--ink); margin-bottom: 6px; }
+  header h1 em { font-style: italic; color: var(--rust); }
+  header .subtitle { font-size: 14px; color: var(--muted); font-style: italic; }
+  .score-banner { display: none; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 18px 24px; margin-bottom: 36px; text-align: center; font-family: 'Playfair Display', serif; }
+  .score-banner.visible { display: block; }
+  .score-banner .big-score { font-size: 36px; font-weight: 700; color: var(--gold); }
+  .score-banner p { font-size: 14px; margin-top: 4px; font-family: 'Source Serif 4', serif; color: #ccc; }
+  section { margin-bottom: 48px; }
+  .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--rust); padding-bottom: 8px; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--rust); }
+  .section-header .count { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .question-block, .vocab-block { background: var(--paper); border: 1px solid rgba(139,58,26,0.18); border-radius: 4px; padding: 20px 22px; margin-bottom: 16px; transition: box-shadow 0.2s; }
+  .question-block:hover, .vocab-block:hover { box-shadow: 0 2px 12px rgba(26,18,8,0.08); }
+  .q-num { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .q-text { font-size: 15.5px; margin-bottom: 14px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 8px 10px; border-radius: 3px; border: 1px solid transparent; transition: background 0.15s; font-size: 15px; }
+  .option-label:hover { background: rgba(139,58,26,0.06); border-color: rgba(139,58,26,0.15); }
+  .option-label input[type="radio"] { margin-top: 3px; accent-color: var(--rust); flex-shrink: 0; }
+  .option-label.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .option-label.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .feedback { margin-top: 12px; font-size: 13.5px; font-style: italic; color: var(--muted); display: none; padding: 8px 12px; border-left: 3px solid var(--gold); background: rgba(184,134,11,0.06); }
+  .feedback.visible { display: block; }
+  .feedback .correct-note { color: var(--correct); font-style: normal; font-weight: 600; }
+  .feedback .wrong-note { color: var(--wrong); font-style: normal; font-weight: 600; }
+  .vocab-word { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--rust); margin-bottom: 10px; }
+  .quote-block { background: var(--paper); border: 1px solid rgba(139,58,26,0.18); border-radius: 4px; padding: 20px 22px; margin-bottom: 16px; }
+  .quote-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 16px; line-height: 1.6; padding: 10px 18px; border-left: 3px solid var(--rust); margin-bottom: 16px; background: rgba(139,58,26,0.04); }
+  .quote-input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .quote-input-row label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .quote-input-row input[type="text"] { flex: 1; min-width: 180px; border: 1px solid rgba(139,58,26,0.3); background: var(--aged); border-radius: 3px; padding: 7px 10px; font-family: 'Source Serif 4', serif; font-size: 15px; color: var(--ink); outline: none; }
+  .quote-input-row input:focus { border-color: var(--rust); }
+  .quote-input-row input.correct-input { border-color: var(--correct); background: var(--correct-bg); }
+  .quote-input-row input.wrong-input { border-color: var(--wrong); background: var(--wrong-bg); }
+  .short-block { background: var(--paper); border: 1px solid rgba(139,58,26,0.18); border-radius: 4px; padding: 20px 22px; margin-bottom: 16px; }
+  .short-block textarea { width: 100%; min-height: 100px; margin-top: 12px; border: 1px solid rgba(139,58,26,0.25); background: var(--aged); border-radius: 3px; padding: 10px 12px; font-family: 'Source Serif 4', serif; font-size: 15px; color: var(--ink); resize: vertical; outline: none; line-height: 1.6; }
+  .short-block textarea:focus { border-color: var(--rust); }
+  .hint-toggle, .rubric-toggle { background: none; border: 1px solid var(--gold); color: var(--gold); font-family: 'Source Serif 4', serif; font-size: 12px; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 2px; cursor: pointer; margin-top: 10px; transition: background 0.15s; }
+  .rubric-toggle { border-color: var(--muted); color: var(--muted); }
+  .hint-toggle:hover { background: rgba(184,134,11,0.1); }
+  .rubric-toggle:hover { background: rgba(107,92,69,0.1); }
+  .hint-box, .rubric-box { display: none; margin-top: 10px; font-size: 13.5px; font-style: italic; color: var(--muted); padding: 8px 12px; border-left: 3px solid var(--gold); background: rgba(184,134,11,0.06); }
+  .rubric-box { font-style: normal; border: 1px dashed rgba(139,58,26,0.25); border-left: 1px dashed rgba(139,58,26,0.25); background: rgba(139,58,26,0.03); }
+  .hint-box.visible, .rubric-box.visible { display: block; }
+  .rubric-box ul { margin-left: 18px; margin-top: 6px; }
+  .rubric-box li { margin-bottom: 5px; }
+  .long-block { background: var(--paper); border: 1px solid rgba(139,58,26,0.18); border-radius: 4px; padding: 22px 24px; }
+  .long-block .prompt-text { font-size: 15.5px; margin-bottom: 14px; }
+  .long-block textarea { width: 100%; min-height: 200px; border: 1px solid rgba(139,58,26,0.25); background: var(--aged); border-radius: 3px; padding: 12px 14px; font-family: 'Source Serif 4', serif; font-size: 15px; color: var(--ink); resize: vertical; outline: none; line-height: 1.7; }
+  .long-block textarea:focus { border-color: var(--rust); }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 48px; }
+  .btn-primary { background: var(--rust); color: var(--paper); border: none; font-family: 'Playfair Display', serif; font-size: 15px; padding: 12px 32px; border-radius: 3px; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: #6e2c12; }
+  .btn-secondary { background: transparent; color: var(--muted); border: 1px solid var(--muted); font-family: 'Source Serif 4', serif; font-size: 14px; padding: 11px 24px; border-radius: 3px; cursor: pointer; transition: background 0.2s; }
+  .btn-secondary:hover { background: rgba(107,92,69,0.08); }
+  hr.divider { border: none; border-top: 1px solid rgba(139,58,26,0.2); margin: 40px 0; }
+  @media (max-width: 540px) { .page-wrap { padding: 24px 14px 60px; } header h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <p class="eyebrow">ELC Midterm Practice — Set 2</p>
+    <h1><em>Death of a Salesman</em></h1>
+    <p class="subtitle">Arthur Miller &nbsp;·&nbsp; Practice Test &nbsp;·&nbsp; All Sections</p>
+  </header>
+
+  <div class="score-banner" id="scoreBanner">
+    <div class="big-score" id="scoreText"></div>
+    <p id="scoreDetail"></p>
+  </div>
+
+  <!-- PART I -->
+  <section>
+    <div class="section-header">
+      <h2>Part I — Multiple Choice</h2>
+      <span class="count">22 questions</span>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 1</p>
+      <p class="q-text">What does Linda mean when she says Willy is "a human being, and a terrible thing is happening to him"?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc1" value="a"> She is warning the boys that Willy has a serious physical illness</label>
+        <label class="option-label"><input type="radio" name="mc1" value="b"> She believes Willy is being cheated by Howard</label>
+        <label class="option-label"><input type="radio" name="mc1" value="c"> She is demanding her sons show their father basic dignity and respect, regardless of his flaws</label>
+        <label class="option-label"><input type="radio" name="mc1" value="d"> She is confessing that Willy has been secretly suicidal for years</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. Linda's famous speech is a defense of Willy's humanity. She doesn't call him great — only that he deserves attention and compassion as a person, and she demands her sons give him that.</div>
+    </div>
+
+    <div class="question-block" data-answer="b">
+      <p class="q-num">Question 2</p>
+      <p class="q-text">Which best describes Happy Loman's character?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc2" value="a"> A self-aware young man who rejects his father's values and seeks honest work</label>
+        <label class="option-label"><input type="radio" name="mc2" value="b"> A charming, promiscuous man who lives in denial and craves validation just like Willy</label>
+        <label class="option-label"><input type="radio" name="mc2" value="c"> A bitter, resentful son who openly blames Willy for all of his failures</label>
+        <label class="option-label"><input type="radio" name="mc2" value="d"> An ambitious businessman who has genuinely succeeded where Willy failed</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. Happy is charming and attractive but morally hollow. He seduces his bosses' fiancées, lies habitually, and insists on carrying Willy's dream forward even at the funeral — he is Willy's worst traits without Willy's tragic self-awareness.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 3</p>
+      <p class="q-text">What does Willy secretly borrow from Charley each week?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc3" value="a"> Gambling debts from their card games</label>
+        <label class="option-label"><input type="radio" name="mc3" value="b"> His sons' college tuition</label>
+        <label class="option-label"><input type="radio" name="mc3" value="c"> Money for home repairs</label>
+        <label class="option-label"><input type="radio" name="mc3" value="d"> His weekly living expenses, which he pretends to Linda are his own salary</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Willy has been secretly borrowing $50 a week from Charley and presenting it to Linda as his paycheck. This deception reveals how completely his identity as a provider has collapsed.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 4</p>
+      <p class="q-text">What was Biff's actual relationship with Bill Oliver before the meeting in Act II?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc4" value="a"> Biff worked for Oliver years ago as a shipping clerk and stole a carton of basketballs before quitting</label>
+        <label class="option-label"><input type="radio" name="mc4" value="b"> Oliver was Willy's old boss who admired Biff from afar</label>
+        <label class="option-label"><input type="radio" name="mc4" value="c"> Oliver is a close family friend who has always promised Biff a job</label>
+        <label class="option-label"><input type="radio" name="mc4" value="d"> Oliver was Happy's business partner who agreed to meet with Biff as a favor</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Biff worked for Oliver as a shipping clerk and stole basketballs when he left. Willy inflates this forgotten employee relationship into a sure-fire business opportunity.</div>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 5</p>
+      <p class="q-text">How does Biff's meeting with Bill Oliver actually go?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc5" value="a"> Oliver offers a modest loan but not the amount Biff needed</label>
+        <label class="option-label"><input type="radio" name="mc5" value="b"> Oliver immediately recognizes Biff and offers him a partnership</label>
+        <label class="option-label"><input type="radio" name="mc5" value="c"> Oliver barely remembers Biff, keeps him waiting all day, then brushes past him; Biff impulsively steals Oliver's fountain pen on his way out</label>
+        <label class="option-label"><input type="radio" name="mc5" value="d"> Biff never makes it to the meeting because he loses his nerve beforehand</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. The meeting is a humiliation. Oliver doesn't remember Biff exists. In a moment of impulse, Biff steals the pen — mirroring the basketball theft and symbolizing his inability to escape his patterns.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 6</p>
+      <p class="q-text">What does Howard Wagner do while Willy waits to speak with him in Act II?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc6" value="a"> Takes a long phone call from a client, ignoring Willy</label>
+        <label class="option-label"><input type="radio" name="mc6" value="b"> Reviews sales figures and criticizes Willy's recent numbers</label>
+        <label class="option-label"><input type="radio" name="mc6" value="c"> Introduces Willy to his new secretary</label>
+        <label class="option-label"><input type="radio" name="mc6" value="d"> Plays recordings of his children reciting state capitals and his wife singing on his new wire recorder</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Howard is obsessed with his wire recorder and makes Willy listen to family recordings before allowing him to speak — a chilling symbol of the impersonal modern world that has no time or use for Willy.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 7</p>
+      <p class="q-text">According to Willy, what is the single most important quality for a young man to succeed?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc7" value="a"> Being well-liked and personally attractive</label>
+        <label class="option-label"><input type="radio" name="mc7" value="b"> Hard work and consistent effort</label>
+        <label class="option-label"><input type="radio" name="mc7" value="c"> A good education and professional credentials</label>
+        <label class="option-label"><input type="radio" name="mc7" value="d"> Financial connections and family reputation</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Willy famously believes being "well-liked" is the key to success — more important than intelligence or education. This is precisely why Bernard's success baffles and irritates him.</div>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 8</p>
+      <p class="q-text">What does Willy recall about his own father?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc8" value="a"> His father was strict and pushed Willy hard to succeed</label>
+        <label class="option-label"><input type="radio" name="mc8" value="b"> His father died in poverty, which motivates Willy to succeed</label>
+        <label class="option-label"><input type="radio" name="mc8" value="c"> His father abandoned the family when Willy was very young; Willy barely knew him</label>
+        <label class="option-label"><input type="radio" name="mc8" value="d"> His father was a celebrated salesman who taught Willy the trade</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. Willy's father left for the West when Willy was young. This abandonment helps explain his desperate need to be a present, successful father — and why he romanticizes men like Ben who simply left and got rich.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 9</p>
+      <p class="q-text">In what way is the Loman house itself symbolic?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc9" value="a"> It represents the stability and permanence of the American family</label>
+        <label class="option-label"><input type="radio" name="mc9" value="b"> It symbolizes Willy's pride — he built it with his own hands</label>
+        <label class="option-label"><input type="radio" name="mc9" value="c"> Its small size shows the modest expectations the family should have had</label>
+        <label class="option-label"><input type="radio" name="mc9" value="d"> It is hemmed in by tall apartment buildings, showing how city growth has crushed the family's connection to nature and their dreams</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Miller's stage directions describe the house surrounded by towers that block the light and sky. The once-open yard with elm trees is now shadowed. This staging embodies the nature vs. city theme and the world that has swallowed Willy.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 10</p>
+      <p class="q-text">What is the primary dramatic function of Willy's flashback/memory scenes?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc10" value="a"> They reveal the gap between Willy's idealized past and painful present, showing the audience how his self-delusion developed</label>
+        <label class="option-label"><input type="radio" name="mc10" value="b"> They provide comic relief by showing happier family times</label>
+        <label class="option-label"><input type="radio" name="mc10" value="c"> They make the audience sympathize with Willy by only showing his best moments</label>
+        <label class="option-label"><input type="radio" name="mc10" value="d"> They are Willy's deliberate attempts to teach his sons lessons about life</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Even the "happy" flashbacks contain the seeds of failure — Willy's bragging, contradictions, distorted view of Biff. The flashbacks expose the origins of the tragedy rather than simply nostalgic contrast.</div>
+    </div>
+
+    <div class="question-block" data-answer="b">
+      <p class="q-num">Question 11</p>
+      <p class="q-text">Which character represents the most grounded, realistic perspective on success in the play?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc11" value="a"> Ben — he made his fortune through bold, fearless risk-taking</label>
+        <label class="option-label"><input type="radio" name="mc11" value="b"> Charley — he built a real business through steady, modest work and is free of Willy's illusions</label>
+        <label class="option-label"><input type="radio" name="mc11" value="c"> Howard — he simply inherited his father's business and is therefore practical</label>
+        <label class="option-label"><input type="radio" name="mc11" value="d"> Bernard — he is too bookish and idealistic to represent real-world success</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. Charley is the play's voice of pragmatic reality. He works quietly, never boasts, lends money without judgment, and tells Willy uncomfortable truths. He succeeds precisely because he has no grand illusions.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 12</p>
+      <p class="q-text">What does the title <em>Death of a Salesman</em> suggest beyond Willy's literal death?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc12" value="a"> The sales profession is dying out because of modernization</label>
+        <label class="option-label"><input type="radio" name="mc12" value="b"> Willy dies having achieved what he set out to accomplish as a salesman</label>
+        <label class="option-label"><input type="radio" name="mc12" value="c"> Death is the inevitable outcome for all salesmen under capitalism</label>
+        <label class="option-label"><input type="radio" name="mc12" value="d"> The death of the ideology the salesman embodies — the hollow belief that charm, likability, and appearances are the path to self-worth</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. The title is symbolic. "The salesman" is not just Willy — it is a type, a set of beliefs about success and identity. Miller announces the death of those beliefs as a viable way to live.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 13</p>
+      <p class="q-text">In Act II, what does Bernard ask Willy that Willy refuses to answer honestly?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc13" value="a"> What happened in Boston that caused Biff to give up entirely after visiting Willy there</label>
+        <label class="option-label"><input type="radio" name="mc13" value="b"> Why Willy never encouraged Biff to go to college like Bernard did</label>
+        <label class="option-label"><input type="radio" name="mc13" value="c"> Why Willy never accepted Charley's repeated job offers</label>
+        <label class="option-label"><input type="radio" name="mc13" value="d"> Whether Biff ever repaid the money he stole from Oliver</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Bernard gently but pointedly asks what happened when Biff went to Boston — because Biff came back a changed, defeated person. Willy deflects furiously because the answer is his affair.</div>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 14</p>
+      <p class="q-text">What is the significance of the card games between Willy and Charley?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc14" value="a"> They show Willy and Charley are true equals who share the same values</label>
+        <label class="option-label"><input type="radio" name="mc14" value="b"> They symbolize the competitive nature of American business</label>
+        <label class="option-label"><input type="radio" name="mc14" value="c"> They reveal an ambivalent friendship — Charley offers steady support while Willy remains too proud to fully accept it, still competing and needling him even while taking his money</label>
+        <label class="option-label"><input type="radio" name="mc14" value="d"> They show Willy is mentally sharp in social situations despite his breakdowns</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. The card games are a recurring ritual of mutual need and mutual friction. Charley knows Willy is struggling; Willy knows Charley is helping him. Yet Willy can't stop competing — it's pride that keeps him from accepting real help.</div>
+    </div>
+
+    <div class="question-block" data-answer="b">
+      <p class="q-num">Question 15</p>
+      <p class="q-text">What does Miller suggest through Willy's refusal of Charley's repeated job offers?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc15" value="a"> Willy is too old and unqualified to do any other kind of work</label>
+        <label class="option-label"><input type="radio" name="mc15" value="b"> Willy's ego and pride prevent him from accepting help; taking a job from Charley would mean admitting defeat and acknowledging Charley's superiority</label>
+        <label class="option-label"><input type="radio" name="mc15" value="c"> Willy doesn't trust Charley's business and fears it will fail</label>
+        <label class="option-label"><input type="radio" name="mc15" value="d"> Willy is too loyal to Howard to work for anyone else</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. The repeated refusals are heartbreaking. A solution exists — Charley offers it again and again — but Willy's identity is so bound to being a successful salesman that accepting would destroy his sense of self.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 16</p>
+      <p class="q-text">How does Miller use foreshadowing early in the play to signal Willy's fate?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc16" value="a"> Willy mentions life insurance in Act I</label>
+        <label class="option-label"><input type="radio" name="mc16" value="b"> Ben explicitly tells Willy to kill himself in the first act</label>
+        <label class="option-label"><input type="radio" name="mc16" value="c"> Biff predicts his father will die alone and unloved</label>
+        <label class="option-label"><input type="radio" name="mc16" value="d"> Linda reveals the dented car, the near-accidents on the road, and ultimately the rubber hose hidden behind the fuse box — all pointing toward Willy's suicidal intentions</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Miller carefully foreshadows Willy's death: the swerving car, the small accidents, and finally the rubber hose. The audience understands where this is headed long before Willy acts.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 17</p>
+      <p class="q-text">What does Biff's tearful breakdown and embrace of Willy near the end of the play represent?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc17" value="a"> A moment of genuine love and honesty — Biff lets go of resentment and tries to make Willy see the truth about both of them as ordinary men</label>
+        <label class="option-label"><input type="radio" name="mc17" value="b"> Biff finally agreeing to pursue Willy's dream on his behalf</label>
+        <label class="option-label"><input type="radio" name="mc17" value="c"> Biff admitting that he, not Willy, is responsible for the family's troubles</label>
+        <label class="option-label"><input type="radio" name="mc17" value="d"> A manipulation tactic to change Willy's mind about the insurance scheme</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Biff's breakdown is the emotional climax. He weeps because he loves his father and desperately wants Willy to see reality — that they are both ordinary men, and that is enough. Willy tragically misreads this as proof of Biff's greatness.</div>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 18</p>
+      <p class="q-text">Which best describes the theme of <strong>unrealistic expectations</strong> in the play?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc18" value="a"> Willy expected too much from Howard, who was obligated to keep a loyal employee</label>
+        <label class="option-label"><input type="radio" name="mc18" value="b"> Linda's expectations of her sons were always unrealistic</label>
+        <label class="option-label"><input type="radio" name="mc18" value="c"> Willy's inflated expectations for Biff — built on charm and popularity rather than real skill — prevented Biff from developing a realistic sense of self or accepting honest, modest work</label>
+        <label class="option-label"><input type="radio" name="mc18" value="d"> The American economy set expectations that no individual worker could ever fulfill</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. Willy told Biff he was destined for greatness. These inflated expectations became a trap — anything less than spectacular felt like total failure, making Biff incapable of accepting a decent, honest life.</div>
+    </div>
+
+    <div class="question-block" data-answer="b">
+      <p class="q-num">Question 19</p>
+      <p class="q-text">Why is Linda's final line "We're free… we're free…" in the Requiem deeply ironic?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc19" value="a"> She is expressing genuine relief that Willy's suffering is finally over</label>
+        <label class="option-label"><input type="radio" name="mc19" value="b"> The mortgage on the house is finally paid off — the American Dream is technically complete — but the dreamer is gone, and almost no one came to the funeral</label>
+        <label class="option-label"><input type="radio" name="mc19" value="c"> She is free from the burden of caring for a mentally ill husband</label>
+        <label class="option-label"><input type="radio" name="mc19" value="d"> The family is now financially free because of the life insurance payout</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. The irony is devastating. The house is paid off — the material dream complete — but the dreamer is dead, the funeral is nearly empty, and the freedom tastes only of loss.</div>
+    </div>
+
+    <div class="question-block" data-answer="d">
+      <p class="q-num">Question 20</p>
+      <p class="q-text">Why does Biff steal throughout his life — the footballs in school, Oliver's pen, lumber from a construction site?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc20" value="a"> He is driven by greed and financial desperation</label>
+        <label class="option-label"><input type="radio" name="mc20" value="b"> He consciously learned to steal from Willy's dishonest business practices</label>
+        <label class="option-label"><input type="radio" name="mc20" value="c"> He steals to rebel against Linda, who always favored Happy</label>
+        <label class="option-label"><input type="radio" name="mc20" value="d"> It reflects his confused identity and self-sabotage — Willy excused his early thefts as "initiative," so Biff never learned consequences; he acts out most when trapped by others' expectations</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Willy called Biff's thefts "initiative" and never enforced consequences. By protecting Biff from accountability, Willy bred in him a pattern of self-sabotage. Biff steals most when he feels trapped — it is escape and rebellion at once.</div>
+    </div>
+
+    <div class="question-block" data-answer="a">
+      <p class="q-num">Question 21</p>
+      <p class="q-text">In Act I, what does young Biff's worship of Willy in the flashback reveal that makes the play more tragic?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc21" value="a"> His devotion to Willy was total — he built his entire identity around his father's approval — which means the Boston betrayal destroyed not just trust but Biff's whole sense of self</label>
+        <label class="option-label"><input type="radio" name="mc21" value="b"> It shows that Biff was always smarter than Willy and could have succeeded if Willy had gotten out of the way</label>
+        <label class="option-label"><input type="radio" name="mc21" value="c"> It shows that Willy genuinely was a good father once, which makes his later failures more surprising</label>
+        <label class="option-label"><input type="radio" name="mc21" value="d"> It reveals that Happy always resented the attention Biff received</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Young Biff washes Willy's car, performs for him, lives to make him proud. This total devotion is exactly what makes the affair in Boston so catastrophic — it doesn't just disappoint Biff, it annihilates his identity.</div>
+    </div>
+
+    <div class="question-block" data-answer="c">
+      <p class="q-num">Question 22</p>
+      <p class="q-text">How does the play use <strong>irony</strong> in the relationship between Willy and Bernard?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="mc22" value="a"> Bernard always secretly admired Willy, which is ironic because Willy despised him</label>
+        <label class="option-label"><input type="radio" name="mc22" value="b"> Bernard failed in business just like Willy, despite all his education — proving Willy's point about likability</label>
+        <label class="option-label"><input type="radio" name="mc22" value="c"> The "anemic" bookish boy Willy looked down on became a successful lawyer arguing before the Supreme Court, while the "magnificent" Biff Willy praised ended up drifting from job to job</label>
+        <label class="option-label"><input type="radio" name="mc22" value="d"> Bernard's success is ironic because he achieved it through charm, exactly as Willy always preached</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. The irony is pointed and deliberate. Everything Willy taught — likability over hard work, personality over study — is refuted by Bernard's quiet success. The nerd triumphed; the golden boy floundered.</div>
+    </div>
+
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART II -->
+  <section>
+    <div class="section-header">
+      <h2>Part II — Quote Identification</h2>
+      <span class="count">12 questions — identify the speaker</span>
+    </div>
+
+    <div class="quote-block" data-answer="willy loman|willy">
+      <p class="q-num">Quote 1</p>
+      <p class="quote-text">"I've always made a point of not wasting my life, and every time I come back here I know that all I've done is to waste my life."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="charley">
+      <p class="q-num">Quote 2</p>
+      <p class="quote-text">"Willy, when're you gonna realize that them things don't mean anything? You named him Howard, but you can't sell that. The only thing you got in this world is what you can sell."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="biff loman|biff">
+      <p class="q-num">Quote 3</p>
+      <p class="quote-text">"Why am I trying to become what I don't want to be? What am I doing in an office, making a contemptuous, begging fool of myself, when all I want is out there, waiting for me the minute I say I know who I am!"</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="linda loman|linda">
+      <p class="q-num">Quote 4</p>
+      <p class="quote-text">"He's dying, Biff. [...] He's been trying to kill himself."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="ben">
+      <p class="q-num">Quote 5</p>
+      <p class="quote-text">"Never fight fair with a stranger, boy. You'll never get out of the jungle that way."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="happy loman|happy">
+      <p class="q-num">Quote 6</p>
+      <p class="quote-text">"I'm gonna show you and everybody else that Willy Loman did not die in vain. He had a good dream. It's the only dream you can have — to come out number-one man."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="willy loman|willy">
+      <p class="q-num">Quote 7</p>
+      <p class="quote-text">"Oh, Ben, how do we get back to all the great times? Used to be so full of light, and comradeship, the sleigh-riding in winter, and the ruddiness on his cheeks."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="biff loman|biff">
+      <p class="q-num">Quote 8</p>
+      <p class="quote-text">"I stole myself out of every good job since high school! And I never got anywhere because you blew me so full of hot air I could never stand taking orders from anybody!"</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="willy loman|willy">
+      <p class="q-num">Quote 9</p>
+      <p class="quote-text">"That boy is going to be magnificent!"</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="linda loman|linda">
+      <p class="q-num">Quote 10</p>
+      <p class="quote-text">"Why must everyone conquer the world? You're well liked, and the boys love you, and someday — there's no need in the world for people to fall all over themselves for you."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="charley">
+      <p class="q-num">Quote 11</p>
+      <p class="quote-text">"My salvation is that I never took any interest in anything."</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quote-block" data-answer="howard wagner|howard">
+      <p class="q-num">Quote 12</p>
+      <p class="quote-text">"This is no time for false pride, Willy. You go to your sons and you tell them that you're tired. You've got two great boys, haven't you?"</p>
+      <div class="quote-input-row"><label>Speaker:</label><input type="text" placeholder="Character name…"></div>
+      <div class="feedback"></div>
+    </div>
+
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART III -->
+  <section>
+    <div class="section-header">
+      <h2>Part III — Short Response</h2>
+      <span class="count">7 questions — 3–5 sentences each</span>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 1 — Character</p>
+      <p class="q-text">How does Linda Loman contribute to Willy's downfall, even though she loves him deeply? Is she complicit in his self-delusion?</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Consider: Linda mends her stockings silently, hides the rubber hose, discourages the boys from confronting Willy with hard truths. Does protecting someone from pain sometimes mean enabling their delusions? Can love become a trap?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 2 — Theme</p>
+      <p class="q-text">How does Miller explore the theme of the <strong>Meaning of Family</strong>? What does the Loman family reveal about the gap between the ideal of family and its reality?</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Think about: What does Willy say family means vs. what we actually see? The restaurant scene is key — when does the family function as a unit and when does it fall apart? What does Willy ultimately sacrifice himself for?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 3 — Literary Device</p>
+      <p class="q-text">How does Miller use symbolism in the wire recorder scene with Howard? What does the recorder represent, and why is it significant that it gets stuck and Howard can't turn it off?</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">The wire recorder is new technology — what does "new" vs. "old" represent in this play? Howard uses it to record his children (family). Willy wants to talk about loyalty and the old days. What does the recorder's malfunction suggest?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 4 — Theme</p>
+      <p class="q-text">Analyze how the theme of <strong>Nature vs. City Life</strong> is developed through Biff's character. What does his desire to work outdoors reveal about his authentic identity?</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Biff says he feels most alive in spring, working on ranches, feeling the sun. How does this contrast with what Willy wants for him? What does it reveal that the "successful" path — city, office, suits — makes Biff miserable while outdoor work brings him joy?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 5 — Symbol</p>
+      <p class="q-text">Why does Willy give Linda's stockings to The Woman? Analyze the stockings as a symbol connecting infidelity, guilt, and Biff's loss of innocence.</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Linda mends her old stockings while Willy gifts new ones to The Woman. What does this say about how Willy values Linda vs. The Woman? Why is it specifically the stockings — a personal gift — that Biff witnesses and cannot forgive?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 6 — Literary Device</p>
+      <p class="q-text">What is <strong>expressionism</strong> as a theatrical style, and how does Miller use it in <em>Death of a Salesman</em>? Give two specific examples.</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Expressionism = staging that externalizes inner psychological states rather than realistic reality. Think about: transparent walls during flashbacks, Ben appearing from nowhere, the flute music, lighting changes. How do these reflect Willy's mind rather than real events?</div>
+    </div>
+
+    <div class="short-block">
+      <p class="q-num">Question 7 — Character</p>
+      <p class="q-text">How does Ben function as a foil to Charley? What does each man represent, and what does the contrast reveal about Miller's message?</p>
+      <textarea placeholder="Write your response here…"></textarea>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-box">Ben = mythic, mysterious, exists only in Willy's imagination, represents reckless risk and adventure. Charley = real, present, grounded, represents modest steady work. Both "succeeded." Which one does Willy choose to idolize — and what does that choice reveal about his values?</div>
+    </div>
+
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART IV -->
+  <section>
+    <div class="section-header">
+      <h2>Part IV — Long Response</h2>
+      <span class="count">1 essay question — 3–5 paragraphs</span>
+    </div>
+
+    <div class="long-block">
+      <p class="q-num">Essay Prompt</p>
+      <p class="prompt-text">In <em>Death of a Salesman</em>, Arthur Miller presents the American Dream not as an inspiring ideal but as a <strong>destructive illusion</strong>. In a well-organized essay, argue how Miller uses Willy Loman's life and death to critique the American Dream. What specific values does the American Dream promote, and how does the play show those values to be harmful? Use at least three pieces of specific evidence — scenes, symbols, or dialogue — to support your argument.</p>
+      <textarea placeholder="Write your essay here…&#10;&#10;Suggested structure:&#10;• Introduction: Identify the specific values of the American Dream Miller critiques (charm, material success, legacy over substance)&#10;• Body 1: Evidence from Willy's career / relationship with Howard&#10;• Body 2: Evidence from Willy's relationship with his sons&#10;• Body 3: A symbol that reinforces Miller's critique&#10;• Conclusion: What does Miller suggest we should value instead?"></textarea>
+      <button class="rubric-toggle" onclick="toggleRubric(this)">Show Scoring Rubric</button>
+      <div class="rubric-box">
+        <strong>Self-Assessment Rubric</strong>
+        <ul>
+          <li><strong>Thesis (4 pts):</strong> Does your intro clearly state Miller's critique — not just that Willy fails, but WHY Miller thinks the Dream itself is flawed?</li>
+          <li><strong>Evidence (4 pts):</strong> Have you cited at least 3 specific moments, symbols, or quotes from the play?</li>
+          <li><strong>Analysis (4 pts):</strong> Do you explain HOW each piece of evidence supports the critique — not just describe what happens?</li>
+          <li><strong>Complexity (2 pts):</strong> Do you acknowledge any nuance? (e.g., Charley also succeeds — how does this fit your argument?)</li>
+          <li><strong>Conclusion (2 pts):</strong> Does your conclusion go beyond summary to say something meaningful about what Miller wants the audience to take away?</li>
+          <li><strong>Writing (4 pts):</strong> Clear organization, transitions between paragraphs, and correct grammar.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART V -->
+  <section>
+    <div class="section-header">
+      <h2>Part V — Vocabulary in Context</h2>
+      <span class="count">11 questions</span>
+    </div>
+
+    <div class="vocab-block" data-answer="b">
+      <p class="q-num">Vocabulary 1</p>
+      <p class="vocab-word">Mercurial</p>
+      <p class="q-text">Which sentence uses <em>mercurial</em> correctly in the context of the play?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v1" value="a"> Charley's <em>mercurial</em> nature made him slow to respond to Willy's requests.</label>
+        <label class="option-label"><input type="radio" name="v1" value="b"> Willy's <em>mercurial</em> mood swings — ecstatic one moment, suicidal the next — exhausted everyone around him.</label>
+        <label class="option-label"><input type="radio" name="v1" value="c"> Bernard's <em>mercurial</em> study habits eventually led to his success as a lawyer.</label>
+        <label class="option-label"><input type="radio" name="v1" value="d"> Howard's <em>mercurial</em> management style made his office feel sluggish and outdated.</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. <em>Mercurial</em> = subject to sudden, unpredictable mood changes. Willy's emotional volatility is one of his most defining traits throughout the play.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="c">
+      <p class="q-num">Vocabulary 2</p>
+      <p class="vocab-word">Subdued</p>
+      <p class="q-text">A character speaks in a <em>subdued</em> manner. What does this tell us about their emotional state?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v2" value="a"> They are angry but masking it with sarcasm</label>
+        <label class="option-label"><input type="radio" name="v2" value="b"> They are energized and eager to make their point heard</label>
+        <label class="option-label"><input type="radio" name="v2" value="c"> They are quiet and restrained — their energy dampened, perhaps by grief, exhaustion, or defeat</label>
+        <label class="option-label"><input type="radio" name="v2" value="d"> They are confused and still searching for the right words</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. <em>Subdued</em> means quieted, toned down. Stage directions often describe Linda or Willy as subdued in moments of deep emotional exhaustion — when the weight of their situation has suppressed their usual energy.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="a">
+      <p class="q-num">Vocabulary 3</p>
+      <p class="vocab-word">Candidly</p>
+      <p class="q-text">Which character in the play speaks most <em>candidly</em>, and why does this matter thematically?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v3" value="a"> Charley — he speaks plainly and directly about work, success, and Willy's situation without flattery or delusion, which contrasts sharply with the family's self-deception</label>
+        <label class="option-label"><input type="radio" name="v3" value="b"> Willy — he is the most honest character because he openly shows his emotions</label>
+        <label class="option-label"><input type="radio" name="v3" value="c"> Happy — his cheerfulness means he always says exactly what he thinks</label>
+        <label class="option-label"><input type="radio" name="v3" value="d"> Ben — his blunt advice about the jungle shows he holds nothing back</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. Charley is the play's most candid voice. He speaks plainly about the nature of success and work — without the romantic illusions Willy clings to. His candor is part of why Willy both needs and resents him.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="d">
+      <p class="q-num">Vocabulary 4</p>
+      <p class="vocab-word">Idealist</p>
+      <p class="q-text">In what way is calling Willy an <em>idealist</em> both a compliment and a criticism?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v4" value="a"> A compliment because idealists are admired in American culture; a criticism because they never work hard enough</label>
+        <label class="option-label"><input type="radio" name="v4" value="b"> A compliment because Willy has high morals; a criticism because those morals make him inflexible</label>
+        <label class="option-label"><input type="radio" name="v4" value="c"> A compliment because dreamers drive progress; a criticism because Willy's dreams are selfish</label>
+        <label class="option-label"><input type="radio" name="v4" value="d"> A compliment because his dreams show genuine love for his family; a criticism because those dreams are so disconnected from reality that they destroy rather than inspire</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Willy's idealism comes from real love. But his ideals are so inflated and so disconnected from reality that they become weapons against the very people he loves most.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="b">
+      <p class="q-num">Vocabulary 5</p>
+      <p class="vocab-word">Philandering</p>
+      <p class="q-text">How does Willy's <em>philandering</em> function thematically — beyond being a personal moral failing?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v5" value="a"> It shows that Willy never truly loved Linda and the marriage was always empty</label>
+        <label class="option-label"><input type="radio" name="v5" value="b"> It represents the gap between Willy's public image (devoted family man) and his private reality — the physical embodiment of his self-deception and the lie that shatters Biff</label>
+        <label class="option-label"><input type="radio" name="v5" value="c"> It is mainly used to make the audience lose sympathy for Willy so his death seems deserved</label>
+        <label class="option-label"><input type="radio" name="v5" value="d"> It suggests that material success inevitably corrupts men and leads to infidelity</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. The affair is not merely a moral lapse — it is the crack in Willy's constructed image. The moment Biff sees his father as he truly is, the entire edifice collapses. The philandering is the lie made flesh.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="c">
+      <p class="q-num">Vocabulary 6</p>
+      <p class="vocab-word">Anemic</p>
+      <p class="q-text">If a critic described Willy's sales career near the end of the play as <em>anemic</em>, they would mean:</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v6" value="a"> His career was always dishonest and built on a weak foundation from the start</label>
+        <label class="option-label"><input type="radio" name="v6" value="b"> His career was unfairly cut short by Howard's cruel dismissal</label>
+        <label class="option-label"><input type="radio" name="v6" value="c"> His career has become weak and drained of vitality — barely generating enough sales to justify keeping him on</label>
+        <label class="option-label"><input type="radio" name="v6" value="d"> His career was always too emotionally exhausting to sustain over the long term</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. <em>Anemic</em> = lacking vitality or strength. By the time we meet Willy, his sales numbers have dropped badly; he can't handle long drives; his career is running on fumes.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="a">
+      <p class="q-num">Vocabulary 7</p>
+      <p class="vocab-word">Indignantly</p>
+      <p class="q-text"><em>Indignantly</em> describes anger provoked by what specific feeling?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v7" value="a"> A sense of injustice — righteous anger at being treated unfairly or wrongfully</label>
+        <label class="option-label"><input type="radio" name="v7" value="b"> Jealousy of someone else's success or good fortune</label>
+        <label class="option-label"><input type="radio" name="v7" value="c"> Shame at one's own past behavior or poor choices</label>
+        <label class="option-label"><input type="radio" name="v7" value="d"> Fear of consequences for a mistake one has made</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. <em>Indignant</em> anger is provoked specifically by perceived injustice. Willy speaks indignantly to Howard because he genuinely believes he has been wronged after a lifetime of loyal service.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="d">
+      <p class="q-num">Vocabulary 8</p>
+      <p class="vocab-word">Caliber</p>
+      <p class="q-text">Willy insists Biff has the <em>caliber</em> to be great. By the end, Biff rejects this. What is he actually claiming?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v8" value="a"> He doesn't want to be great — he would rather be lazy and unburdened</label>
+        <label class="option-label"><input type="radio" name="v8" value="b"> His caliber was destroyed by Willy's failures as a father</label>
+        <label class="option-label"><input type="radio" name="v8" value="c"> Caliber doesn't matter in life — only luck and connections determine success</label>
+        <label class="option-label"><input type="radio" name="v8" value="d"> He and Willy are ordinary men, not exceptional ones, and there is dignity in accepting that truth rather than chasing a false idea of greatness</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">D</span>. Biff's self-knowledge is the play's most hopeful note. By accepting he is "a dime a dozen," he frees himself from crushing expectations. Rejecting the inflated <em>caliber</em> Willy imposed is an act of liberation.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="b">
+      <p class="q-num">Vocabulary 9</p>
+      <p class="vocab-word">Agonized</p>
+      <p class="q-text">Stage directions describe Willy as <em>agonized</em> during the final confrontation with Biff. Why is this more precise than "sad" or "upset"?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v9" value="a"> Because Willy is physically in pain from his driving accidents</label>
+        <label class="option-label"><input type="radio" name="v9" value="b"> Because <em>agonized</em> conveys extreme, prolonged suffering — the torment of a man whose entire sense of self is being dismantled in real time</label>
+        <label class="option-label"><input type="radio" name="v9" value="c"> Because Willy is too proud to show ordinary sadness, so his emotion manifests as visible agony</label>
+        <label class="option-label"><input type="radio" name="v9" value="d"> Because the word implies Willy already knows he is about to die</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">B</span>. "Sad" is too mild. <em>Agonized</em> suggests overwhelming, barely-bearable suffering. Willy is not simply unhappy — he is in the grip of something that tears at the very core of who he believes himself to be.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="c">
+      <p class="q-num">Vocabulary 10</p>
+      <p class="vocab-word">Oversight</p>
+      <p class="q-text">Willy dismisses Biff's failed math credit as an <em>oversight</em> that will be fixed. What does this reveal about Willy?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v10" value="a"> He is genuinely optimistic and believes any problem can be solved with enough effort</label>
+        <label class="option-label"><input type="radio" name="v10" value="b"> He is secretly aware that Biff is less talented than he lets on</label>
+        <label class="option-label"><input type="radio" name="v10" value="c"> He refuses to treat serious failures as serious — reframing problems as minor slips is the heart of his self-deception and his failure to prepare his sons for reality</label>
+        <label class="option-label"><input type="radio" name="v10" value="d"> He genuinely believes the school system has been unfair to Biff</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">C</span>. Calling a failing grade an <em>oversight</em> is classic Willy — minimizing, reframing, refusing to see what's plainly in front of him. This habit of denial robs Biff of any chance to face and deal with his real situation.</div>
+    </div>
+
+    <div class="vocab-block" data-answer="a">
+      <p class="q-num">Vocabulary 11</p>
+      <p class="vocab-word">Dictation</p>
+      <p class="q-text">Howard's wire recorder is the kind of device used for business <em>dictation</em>. Why is it ironic that he uses it to record his children instead?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="v11" value="a"> Even a cold business tool is being used for family sentiment — yet Howard still has no warmth for Willy, an actual human being standing right in front of him asking for compassion</label>
+        <label class="option-label"><input type="radio" name="v11" value="b"> It shows Howard is a hypocrite who pretends to be a family man while exploiting workers</label>
+        <label class="option-label"><input type="radio" name="v11" value="c"> It proves technology never lives up to its promises — the recorder keeps malfunctioning</label>
+        <label class="option-label"><input type="radio" name="v11" value="d"> It parallels Willy's love of family, suggesting that Howard and Willy are actually more alike than different</label>
+      </div>
+      <div class="feedback">Correct: <span class="correct-note">A</span>. The irony is sharp: Howard warms to a recorded child's voice but cannot extend basic humanity to Willy. The machine preserves family sentiment; the man asking for help is disposable. <em>Dictation</em> technology becomes a symbol of the cold modern world replacing human loyalty.</div>
+    </div>
+
+  </section>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="gradeMC()">Grade Multiple Choice &amp; Vocab</button>
+    <button class="btn-secondary" onclick="gradeQuotes()">Check Quote Answers</button>
+    <button class="btn-secondary" onclick="resetAll()">Reset All</button>
+  </div>
+
+</div>
+
+<script>
+  function gradeMC() {
+    const blocks = document.querySelectorAll('.question-block, .vocab-block');
+    let correct = 0, total = 0;
+    blocks.forEach(block => {
+      const answer = block.dataset.answer;
+      const name = block.querySelector('input[type="radio"]').name;
+      const selected = block.querySelector(`input[name="${name}"]:checked`);
+      const feedback = block.querySelector('.feedback');
+      const labels = block.querySelectorAll('.option-label');
+      labels.forEach(l => l.classList.remove('correct', 'wrong'));
+      if (selected) {
+        total++;
+        const correctLabel = block.querySelector(`input[value="${answer}"]`)?.parentElement;
+        if (selected.value === answer) {
+          correct++;
+          selected.parentElement.classList.add('correct');
+        } else {
+          selected.parentElement.classList.add('wrong');
+          if (correctLabel) correctLabel.classList.add('correct');
+        }
+        feedback.classList.add('visible');
+      }
+    });
+    showScore(correct, total, 'Multiple choice & vocab');
+  }
+
+  function gradeQuotes() {
+    const blocks = document.querySelectorAll('.quote-block');
+    let correct = 0, total = 0;
+    blocks.forEach(block => {
+      const answers = block.dataset.answer.split('|');
+      const input = block.querySelector('input[type="text"]');
+      const feedback = block.querySelector('.feedback');
+      const val = input.value.trim().toLowerCase();
+      if (val) {
+        total++;
+        const isCorrect = answers.some(a => val.includes(a.toLowerCase()) || a.toLowerCase().includes(val));
+        input.classList.remove('correct-input', 'wrong-input');
+        if (isCorrect) {
+          correct++;
+          input.classList.add('correct-input');
+          feedback.innerHTML = `<span class="correct-note">✓ Correct!</span> The speaker is ${answers[0].split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')}.`;
+        } else {
+          input.classList.add('wrong-input');
+          feedback.innerHTML = `<span class="wrong-note">✗ Not quite.</span> The speaker is ${answers[0].split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')}.`;
+        }
+        feedback.classList.add('visible');
+      }
+    });
+    showScore(correct, total, 'Quote identification');
+  }
+
+  function showScore(correct, total, section) {
+    if (total === 0) return;
+    const pct = Math.round((correct / total) * 100);
+    const banner = document.getElementById('scoreBanner');
+    document.getElementById('scoreText').textContent = `${correct} / ${total}`;
+    document.getElementById('scoreDetail').textContent = `${section} — ${pct}%`;
+    banner.classList.add('visible');
+    banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function toggleHint(btn) {
+    const box = btn.nextElementSibling;
+    box.classList.toggle('visible');
+    btn.textContent = box.classList.contains('visible') ? 'Hide Hint' : 'Show Hint';
+  }
+
+  function toggleRubric(btn) {
+    const box = btn.nextElementSibling;
+    box.classList.toggle('visible');
+    btn.textContent = box.classList.contains('visible') ? 'Hide Rubric' : 'Show Scoring Rubric';
+  }
+
+  function resetAll() {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('input[type="text"]').forEach(i => {
+      i.value = '';
+      i.classList.remove('correct-input', 'wrong-input');
+    });
+    document.querySelectorAll('textarea').forEach(t => t.value = '');
+    document.querySelectorAll('.feedback').forEach(f => f.classList.remove('visible'));
+    document.querySelectorAll('.option-label').forEach(l => l.classList.remove('correct', 'wrong'));
+    document.getElementById('scoreBanner').classList.remove('visible');
+  }
+</script>
+</body>
+</html>
